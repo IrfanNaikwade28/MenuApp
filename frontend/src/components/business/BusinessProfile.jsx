@@ -6,10 +6,17 @@ import {
   Menu,
 } from "../../constants/icons";
 import { BusinessCard } from "./BusinessCard";
-import { useNavigate } from "react-router-dom";
-import { useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
-export const BusinessProfile = ({ business, isFavorite, onFavoriteToggle }) => {
+export const BusinessProfile = ({
+  business,
+  isFavorite,
+  onFavoriteToggle,
+  isEditable = false,
+  onEdit,
+  onBack,
+  onLogout,
+}) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -22,7 +29,6 @@ export const BusinessProfile = ({ business, isFavorite, onFavoriteToggle }) => {
   }
   const handleShare = async () => {
     const currentUrl = `${window.location.origin}${location.pathname}`;
-    console.log(currentUrl);
 
     if (navigator.share) {
       await navigator.share({
@@ -39,35 +45,64 @@ export const BusinessProfile = ({ business, isFavorite, onFavoriteToggle }) => {
   return (
     <div className="flex flex-col">
       <div className="flex justify-between items-center px-1">
-        <div className="left flex items-center">
-          <button type="button"  onClick={() =>
-             window.history.length > 1
-               ? navigate(-1)
-               : navigate("/")
-           }>
-            <ArrowLeft className="w-7 h-7 cursor-pointer text-primary" />
-          </button>
-        </div>
-        <div className="right flex items-center gap-5">
+        <div className="left flex items-center gap-2">
           <button
             type="button"
-            onClick={onFavoriteToggle}
-            className="transition-transform duration-150 active:scale-90"
+            onClick={() => {
+              if (onBack) {
+                onBack();
+              } else if (window.history.length > 1) {
+                navigate(-1);
+              } else {
+                navigate("/");
+              }
+            }}
           >
-            {isFavorite ? (
-              <FavoriteFilled className="h-6 w-6 scale-105 text-red-400" />
-            ) : (
-              <Favorite className="h-6 w-6 text-primary" />
-            )}
+            <ArrowLeft className="w-7 h-7 cursor-pointer text-primary" />
           </button>
-          <button onClick={handleShare} type="button">
-            <Share className="w-6 h-6 text-primary" />
-          </button>
-          <Menu className="w-6 h-6 text-primary" />
+          {isEditable && (
+            <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-[11px] font-medium text-green-700">
+              Owner Edit Mode
+            </span>
+          )}
+        </div>
+        <div className="right flex items-center gap-4">
+          {isEditable ? (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-primary hover:bg-gray-50"
+            >
+              Logout
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onFavoriteToggle}
+                className="transition-transform duration-150 active:scale-90"
+              >
+                {isFavorite ? (
+                  <FavoriteFilled className="h-6 w-6 scale-105 text-red-400" />
+                ) : (
+                  <Favorite className="h-6 w-6 text-primary" />
+                )}
+              </button>
+              <button onClick={handleShare} type="button">
+                <Share className="w-6 h-6 text-primary" />
+              </button>
+              <Menu className="w-6 h-6 text-primary" />
+            </>
+          )}
         </div>
       </div>
       <div className="flex flex-col mt-4">
-        <BusinessCard business={business} disableNavigation />
+        <BusinessCard
+          business={business}
+          disableNavigation
+          isEditable={isEditable}
+          onEdit={onEdit}
+        />
       </div>
     </div>
   );
