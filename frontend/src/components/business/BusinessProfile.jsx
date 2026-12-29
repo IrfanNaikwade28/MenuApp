@@ -15,7 +15,6 @@ export const BusinessProfile = ({
   isEditable = false,
   onEdit,
   onBack,
-  onLogout,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -67,15 +66,7 @@ export const BusinessProfile = ({
           )}
         </div>
         <div className="right flex items-center gap-4">
-          {isEditable ? (
-            <button
-              type="button"
-              onClick={onLogout}
-              className="rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-primary hover:bg-gray-50"
-            >
-              Logout
-            </button>
-          ) : (
+          {!isEditable && (
             <>
               <button
                 type="button"

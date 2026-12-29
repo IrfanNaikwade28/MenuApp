@@ -24,7 +24,7 @@ const makeTempId = (prefix) =>
 export const BusinessPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { owner, isOwner, logout } = useAuth();
+  const { owner, isOwner } = useAuth();
 
   const [business, setBusiness] = useState(null);
   const [favorites, setFavorites] = useState([]);
@@ -446,11 +446,6 @@ export const BusinessPage = () => {
     }
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login", { replace: true });
-  };
-
   if (!business) return null;
 
   const canDelete =
@@ -467,7 +462,6 @@ export const BusinessPage = () => {
         isEditable={isEditable}
         onEdit={openBusinessEdit}
         onBack={handleBack}
-        onLogout={handleLogout}
       />
 
       {isEditable && saveNotice && !isDirty && (
