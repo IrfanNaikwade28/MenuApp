@@ -250,7 +250,7 @@ export const BusinessPage = () => {
         let imageUrl = modal.item?.image || "";
         let imagePath = modal.item?.imagePath || "";
         if (file) {
-          const previewUrl = stageFile(file, "menu");
+          const previewUrl = stageFile(file, "items");
           imageUrl = previewUrl;
           imagePath = previewUrl;
         }
@@ -296,7 +296,7 @@ export const BusinessPage = () => {
             `You can add up to ${MAX_SECTION_IMAGES} images per section.`,
           );
         }
-        const previewUrl = stageFile(file, "menu");
+        const previewUrl = stageFile(file, "categories");
         setMenuCategories((prev) =>
           prev.map((sec) =>
             sec.id === modal.section.id
