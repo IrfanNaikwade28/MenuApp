@@ -28,11 +28,45 @@ from helper.formatters import (
     format_review,
     parse_item_description,
 )
-from helper.images import get_image_url, save_business_image
+from helper.images import delete_business_image, get_image_url, save_business_image
 
 UPLOADS_DIR = Path(__file__).resolve().parent / "uploads"
 MAX_SECTION_IMAGES = 5
 MAX_SPECIAL_ITEMS = 5
+
+
+def _collect_business_image_paths(db: Session, business_uid: str) -> set[str]:
+    """Collect all image paths currently referenced by a business, its sections, and its items."""
+    paths: set[str] = set()
+    biz = db.query(Business).filter(Business.business_uid == business_uid).first()
+    if biz and biz.images:
+        paths.add(biz.images)
+
+    sections = db.query(MenuSection).filter(MenuSection.business_uid == business_uid).all()
+    section_uids = []
+    for sec in sections:
+        section_uids.append(sec.section_uid)
+        for img in sec.images or []:
+            if img:
+                paths.add(img)
+
+    if section_uids:
+        items = db.query(MenuItem).filter(MenuItem.section_uid.in_(section_uids)).all()
+        for it in items:
+            meta = parse_item_description(it.description)
+            if meta.get("image"):
+                paths.add(meta["image"])
+
+    return paths
+
+
+def _cleanup_unused_images(db: Session, business_uid: str, candidate_paths: set[str]) -> None:
+    """Delete candidate image files that are no longer referenced anywhere in this business."""
+    if not candidate_paths:
+        return
+    still_used = _collect_business_image_paths(db, business_uid)
+    for path in candidate_paths - still_used:
+        delete_business_image(business_uid, path)
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -163,6 +197,9 @@ def get_menu_by_business(business_uid: str, request: Request, db: Session = Depe
     if not business:
         raise HTTPException(status_code=404, detail="Business not found")
 
+    # Snapshot all image paths before applying edits so removed files can be deleted after commit
+    old_image_paths = _collect_business_image_paths(db, business_uid)
+
     sections = (
         db.query(MenuSection)
         .filter(MenuSection.business_uid == business_uid)
@@ -257,6 +294,9 @@ def update_business(
     if not business:
         raise HTTPException(status_code=404, detail="Business not found")
 
+    # Snapshot all image paths before applying edits so removed files can be deleted after commit
+    old_image_paths = _collect_business_image_paths(db, business_uid)
+
     if body.name is not None:
         business.name = body.name.strip()
     if body.tagline is not None:
@@ -322,6 +362,9 @@ def save_business_full(
     business = db.query(Business).filter(Business.business_uid == business_uid).first()
     if not business:
         raise HTTPException(status_code=404, detail="Business not found")
+
+    # Snapshot all image paths before applying edits so removed files can be deleted after commit
+    old_image_paths = _collect_business_image_paths(db, business_uid)
 
     # 1. Update editable business fields (legal info stays admin-only)
     if body.business:
@@ -504,6 +547,9 @@ def save_business_full(
     db.commit()
     db.refresh(business)
 
+    # Delete any files that were removed or replaced during this save
+    _cleanup_unused_images(db, business_uid, old_image_paths)
+
     sections = (
         db.query(MenuSection)
         .filter(MenuSection.business_uid == business_uid)
@@ -582,6 +628,7 @@ def update_section(
         raise HTTPException(status_code=404, detail="Section not found")
     require_business_owner(owner, section.business_uid)
 
+    old_images = set(section.images or [])
     if body.name is not None:
         section.name = body.name.strip()
     if body.images is not None:
@@ -593,6 +640,8 @@ def update_section(
         section.images = body.images
 
     db.commit()
+    if body.images is not None:
+        _cleanup_unused_images(db, section.business_uid, old_images)
     return {"id": section.section_uid, "name": section.name, "images": section.images or []}
 
 
@@ -607,9 +656,17 @@ def delete_section(
         raise HTTPException(status_code=404, detail="Section not found")
     require_business_owner(owner, section.business_uid)
 
+    business_uid = section.business_uid
+    old_images = set(section.images or [])
+    for it in db.query(MenuItem).filter(MenuItem.section_uid == section_uid).all():
+        meta = parse_item_description(it.description)
+        if meta.get("image"):
+            old_images.add(meta["image"])
+
     db.query(MenuItem).filter(MenuItem.section_uid == section_uid).delete()
     db.delete(section)
     db.commit()
+    _cleanup_unused_images(db, business_uid, old_images)
     return {"deleted": section_uid}
 
 
@@ -711,6 +768,7 @@ def update_item(
         require_business_owner(owner, section.business_uid)
 
     meta = parse_item_description(item.description)
+    old_images = {meta["image"]} if meta.get("image") else set()
     if body.name is not None:
         item.name = body.name.strip()
     if body.price is not None:
@@ -722,6 +780,8 @@ def update_item(
 
     item.description = json.dumps({"price": meta["price"], **({"image": meta["image"]} if meta.get("image") else {})})
     db.commit()
+    if section and body.image is not None:
+        _cleanup_unused_images(db, section.business_uid, old_images)
     return {"id": item.item_uid, "name": item.name, "price": meta["price"]}
 
 
@@ -739,6 +799,10 @@ def delete_item(
     if section:
         require_business_owner(owner, section.business_uid)
 
+    meta = parse_item_description(item.description)
+    old_images = {meta["image"]} if meta.get("image") else set()
     db.delete(item)
     db.commit()
+    if section:
+        _cleanup_unused_images(db, section.business_uid, old_images)
     return {"deleted": item_uid}

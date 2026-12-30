@@ -79,3 +79,30 @@ def save_business_image(business_uid: str, upload: UploadFile, folder: str = "bu
     target_path.write_bytes(webp_bytes)
 
     return f"{safe_biz}/{folder}/{filename}"
+
+
+def delete_business_image(business_uid: str, image_path: str | None) -> bool:
+    """Safely delete an image file if it lives inside uploads/{business_uid}/."""
+    if not image_path:
+        return False
+    if image_path.startswith("http://") or image_path.startswith("https://"):
+        return False
+
+    clean_path = image_path.lstrip("/")
+    if clean_path.startswith("uploads/"):
+        clean_path = clean_path[len("uploads/"):]
+
+    safe_biz = re.sub(r"[^a-zA-Z0-9_-]", "_", business_uid)
+    biz_root = (UPLOADS_DIR / safe_biz).resolve()
+    target_path = (UPLOADS_DIR / clean_path).resolve()
+
+    # Only allow deleting files strictly inside this business's own upload folder
+    try:
+        target_path.relative_to(biz_root)
+    except ValueError:
+        return False
+
+    if target_path.is_file():
+        target_path.unlink()
+        return True
+    return False
