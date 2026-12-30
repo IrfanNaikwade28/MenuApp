@@ -8,12 +8,15 @@ export const MenuAccordionItem = ({
   isOpen,
   onToggle,
   isEditable = false,
+  maxImages = 5,
   onEditSection,
   onAddSectionImage,
   onDeleteSectionImage,
   onEditItem,
   onAddItem,
 }) => {
+  const canAddImage = (category.categoryImages?.length || 0) < maxImages;
+
   return (
     <AccordionItem
       title={
@@ -68,7 +71,7 @@ export const MenuAccordionItem = ({
             )}
           </div>
         ))}
-        {isEditable && (
+        {isEditable && canAddImage && (
           <button
             type="button"
             onClick={() => onAddSectionImage?.(category)}

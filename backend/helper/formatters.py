@@ -11,12 +11,12 @@ TYPE_MAP = {
 }
 
 CUISINE_LIST = [
-    {"id": 1, "name": "North Indian", "icon": "categories/north-indian.png"},
-    {"id": 2, "name": "South Indian", "icon": "categories/south-indian.png"},
-    {"id": 3, "name": "Chinese", "icon": "categories/chinese.png"},
-    {"id": 4, "name": "Fast Food", "icon": "categories/fast-food.png"},
-    {"id": 5, "name": "Coffee", "icon": "categories/coffee.png"},
-    {"id": 6, "name": "Bakery", "icon": "categories/bakery.png"},
+    {"id": 1, "name": "North Indian", "icon": "cuisines/north-indian.webp"},
+    {"id": 2, "name": "South Indian", "icon": "cuisines/south-indian.webp"},
+    {"id": 3, "name": "Chinese", "icon": "cuisines/chinese.webp"},
+    {"id": 4, "name": "Fast Food", "icon": "cuisines/fast-food.webp"},
+    {"id": 5, "name": "Coffee", "icon": "cuisines/coffee.webp"},
+    {"id": 6, "name": "Bakery", "icon": "cuisines/bakery.webp"},
 ]
 
 

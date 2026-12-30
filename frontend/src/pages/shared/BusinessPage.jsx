@@ -21,6 +21,15 @@ const labelClass = "mb-1 block text-xs font-medium text-secondary";
 const makeTempId = (prefix) =>
   `temp_${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
+const MAX_IMAGE_SIZE_BYTES = 500 * 1024; // 500 KB
+const MAX_SECTION_IMAGES = 5;
+const MAX_SPECIAL_ITEMS = 5;
+
+const formatFileSize = (bytes) => {
+  if (bytes < 1024) return `${bytes} B`;
+  return `${Math.ceil(bytes / 1024)} KB`;
+};
+
 export const BusinessPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -45,7 +54,35 @@ export const BusinessPage = () => {
   const [modal, setModal] = useState(null);
   const [form, setForm] = useState({});
   const [file, setFile] = useState(null);
+  const [filePreview, setFilePreview] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (filePreview) URL.revokeObjectURL(filePreview);
+    };
+  }, [filePreview]);
+
+  const handleImageFileChange = (e) => {
+    const selected = e.target.files?.[0] || null;
+    if (!selected) {
+      setFile(null);
+      setFilePreview("");
+      return;
+    }
+    if (selected.size > MAX_IMAGE_SIZE_BYTES) {
+      e.target.value = "";
+      setFile(null);
+      setFilePreview("");
+      setError(
+        `Image size must be 500 KB or less (selected: ${formatFileSize(selected.size)}).`,
+      );
+      return;
+    }
+    setError("");
+    setFile(selected);
+    setFilePreview(URL.createObjectURL(selected));
+  };
 
   const isEditable = Boolean(
     isOwner &&
@@ -113,12 +150,14 @@ export const BusinessPage = () => {
     setModal(null);
     setForm({});
     setFile(null);
+    setFilePreview("");
     setError("");
   };
 
   const openBusinessEdit = (field) => {
     setError("");
     setFile(null);
+    setFilePreview("");
     if (field === "coverImage") {
       setModal({ type: "coverImage", title: "Change Display Image" });
       setForm({});
@@ -203,10 +242,15 @@ export const BusinessPage = () => {
           .filter(Boolean);
         setBusiness((prev) => ({ ...prev, features }));
       } else if (modal.type === "specialItem") {
+        if (!modal.item && specialMenu.length >= MAX_SPECIAL_ITEMS) {
+          throw new Error(
+            `You can add up to ${MAX_SPECIAL_ITEMS} special menu items.`,
+          );
+        }
         let imageUrl = modal.item?.image || "";
         let imagePath = modal.item?.imagePath || "";
         if (file) {
-          const previewUrl = stageFile(file, "menu");
+          const previewUrl = stageFile(file, "items");
           imageUrl = previewUrl;
           imagePath = previewUrl;
         }
@@ -244,7 +288,15 @@ export const BusinessPage = () => {
         }
       } else if (modal.type === "sectionImage") {
         if (!file) throw new Error("Please select an image file");
-        const previewUrl = stageFile(file, "menu");
+        const targetSection = menuCategories.find(
+          (sec) => sec.id === modal.section.id,
+        );
+        if ((targetSection?.categoryImages?.length || 0) >= MAX_SECTION_IMAGES) {
+          throw new Error(
+            `You can add up to ${MAX_SECTION_IMAGES} images per section.`,
+          );
+        }
+        const previewUrl = stageFile(file, "categories");
         setMenuCategories((prev) =>
           prev.map((sec) =>
             sec.id === modal.section.id
@@ -473,15 +525,19 @@ export const BusinessPage = () => {
       <SpecialMenu
         items={specialMenu}
         isEditable={isEditable}
+        maxItems={MAX_SPECIAL_ITEMS}
         onEditItem={(item) => {
           setError("");
           setFile(null);
+          setFilePreview("");
           setModal({ type: "specialItem", title: "Edit Special Item", item });
           setForm({ name: item.name || "", price: item.price ?? "" });
         }}
         onAddItem={() => {
+          if (specialMenu.length >= MAX_SPECIAL_ITEMS) return;
           setError("");
           setFile(null);
+          setFilePreview("");
           setModal({ type: "specialItem", title: "Add Special Item" });
           setForm({ name: "", price: "" });
         }}
@@ -500,8 +556,12 @@ export const BusinessPage = () => {
           setForm({ name: section.name || "" });
         }}
         onAddSectionImage={(section) => {
+          if ((section.categoryImages?.length || 0) >= MAX_SECTION_IMAGES) {
+            return;
+          }
           setError("");
           setFile(null);
+          setFilePreview("");
           setModal({
             type: "sectionImage",
             title: `Upload Photo — ${section.name}`,
@@ -614,12 +674,29 @@ export const BusinessPage = () => {
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp,image/gif"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              onChange={handleImageFileChange}
               className={inputClass}
             />
             <p className="mt-1 text-[11px] text-secondary">
-              Uploaded when you click Save Changes.
+              {modal?.type === "sectionImage"
+                ? `Max ${MAX_SECTION_IMAGES} images per section, 500 KB each. Uploaded when you click Save Changes.`
+                : "Max size: 500 KB. Uploaded when you click Save Changes."}
             </p>
+            {(filePreview ||
+              (modal?.type === "coverImage" && business?.coverImage)) && (
+              <div className="mt-2 overflow-hidden rounded-lg border border-gray-200 bg-gray-50 p-2">
+                <img
+                  src={filePreview || business.coverImage}
+                  alt="Preview"
+                  className="h-36 w-full rounded-md object-cover"
+                />
+                {file && (
+                  <p className="mt-1.5 truncate text-[11px] text-secondary">
+                    {file.name} ({formatFileSize(file.size)})
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -754,9 +831,26 @@ export const BusinessPage = () => {
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp,image/gif"
-                  onChange={(e) => setFile(e.target.files?.[0] || null)}
+                  onChange={handleImageFileChange}
                   className={inputClass}
                 />
+                <p className="mt-1 text-[11px] text-secondary">
+                  Max size: 500 KB.
+                </p>
+                {(filePreview || modal.item?.image) && (
+                  <div className="mt-2 overflow-hidden rounded-lg border border-gray-200 bg-gray-50 p-2">
+                    <img
+                      src={filePreview || modal.item.image}
+                      alt={form.name || modal.item?.name || "Dish preview"}
+                      className="h-32 w-full rounded-md object-cover"
+                    />
+                    {file && (
+                      <p className="mt-1.5 truncate text-[11px] text-secondary">
+                        {file.name} ({formatFileSize(file.size)})
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </>

@@ -7,9 +7,12 @@ import { SpecialMenuCard } from "./SpecialMenuCard";
 export const SpecialMenu = ({
   items,
   isEditable = false,
+  maxItems = 5,
   onEditItem,
   onAddItem,
 }) => {
+  const canAddMore = items.length < maxItems;
+
   return (
     <div className="mt-7">
       <Accordion defaultOpen={0}>
@@ -29,7 +32,7 @@ export const SpecialMenu = ({
                 onEdit={onEditItem}
               />
             ))}
-            {isEditable && (
+            {isEditable && canAddMore && (
               <button
                 type="button"
                 onClick={onAddItem}
