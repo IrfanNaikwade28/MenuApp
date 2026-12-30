@@ -31,6 +31,8 @@ from helper.formatters import (
 from helper.images import get_image_url, save_business_image
 
 UPLOADS_DIR = Path(__file__).resolve().parent / "uploads"
+MAX_SECTION_IMAGES = 5
+MAX_SPECIAL_ITEMS = 5
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -361,6 +363,11 @@ def save_business_full(
 
     # 2. Sync Today's Special items (stored in sequence == 0 section with tag == 1)
     if body.specialMenu is not None:
+        if len(body.specialMenu) > MAX_SPECIAL_ITEMS:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Maximum {MAX_SPECIAL_ITEMS} special menu items allowed.",
+            )
         special_section = (
             db.query(MenuSection)
             .filter(MenuSection.business_uid == business_uid, MenuSection.sequence == 0)
@@ -431,6 +438,11 @@ def save_business_full(
                 for img in (cat.get("images") or cat.get("categoryImages") or [])
             ]
             image_paths = [p for p in image_paths if p]
+            if len(image_paths) > MAX_SECTION_IMAGES:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Maximum {MAX_SECTION_IMAGES} images allowed per menu section.",
+                )
 
             if cat_id and cat_id in existing_sections:
                 section = existing_sections[cat_id]
@@ -515,6 +527,12 @@ def create_section(
 ):
     require_business_owner(owner, business_uid)
 
+    if len(body.images or []) > MAX_SECTION_IMAGES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Maximum {MAX_SECTION_IMAGES} images allowed per menu section.",
+        )
+
     count = db.query(MenuSection).filter(MenuSection.business_uid == business_uid).count()
     section = MenuSection(
         section_uid=f"{business_uid}_sec_{uuid.uuid4().hex[:8]}",
@@ -567,6 +585,11 @@ def update_section(
     if body.name is not None:
         section.name = body.name.strip()
     if body.images is not None:
+        if len(body.images) > MAX_SECTION_IMAGES:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Maximum {MAX_SECTION_IMAGES} images allowed per menu section.",
+            )
         section.images = body.images
 
     db.commit()
@@ -644,6 +667,17 @@ def create_special_item(
         db.add(special_section)
         db.commit()
         db.refresh(special_section)
+
+    existing_special_count = (
+        db.query(MenuItem)
+        .filter(MenuItem.section_uid == special_section.section_uid, MenuItem.tag == 1)
+        .count()
+    )
+    if existing_special_count >= MAX_SPECIAL_ITEMS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Maximum {MAX_SPECIAL_ITEMS} special menu items allowed.",
+        )
 
     meta = {"price": body.price}
     if body.image:

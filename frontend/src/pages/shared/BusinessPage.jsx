@@ -22,6 +22,8 @@ const makeTempId = (prefix) =>
   `temp_${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
 const MAX_IMAGE_SIZE_BYTES = 500 * 1024; // 500 KB
+const MAX_SECTION_IMAGES = 5;
+const MAX_SPECIAL_ITEMS = 5;
 
 const formatFileSize = (bytes) => {
   if (bytes < 1024) return `${bytes} B`;
@@ -240,6 +242,11 @@ export const BusinessPage = () => {
           .filter(Boolean);
         setBusiness((prev) => ({ ...prev, features }));
       } else if (modal.type === "specialItem") {
+        if (!modal.item && specialMenu.length >= MAX_SPECIAL_ITEMS) {
+          throw new Error(
+            `You can add up to ${MAX_SPECIAL_ITEMS} special menu items.`,
+          );
+        }
         let imageUrl = modal.item?.image || "";
         let imagePath = modal.item?.imagePath || "";
         if (file) {
@@ -281,6 +288,14 @@ export const BusinessPage = () => {
         }
       } else if (modal.type === "sectionImage") {
         if (!file) throw new Error("Please select an image file");
+        const targetSection = menuCategories.find(
+          (sec) => sec.id === modal.section.id,
+        );
+        if ((targetSection?.categoryImages?.length || 0) >= MAX_SECTION_IMAGES) {
+          throw new Error(
+            `You can add up to ${MAX_SECTION_IMAGES} images per section.`,
+          );
+        }
         const previewUrl = stageFile(file, "menu");
         setMenuCategories((prev) =>
           prev.map((sec) =>
@@ -510,6 +525,7 @@ export const BusinessPage = () => {
       <SpecialMenu
         items={specialMenu}
         isEditable={isEditable}
+        maxItems={MAX_SPECIAL_ITEMS}
         onEditItem={(item) => {
           setError("");
           setFile(null);
@@ -518,6 +534,7 @@ export const BusinessPage = () => {
           setForm({ name: item.name || "", price: item.price ?? "" });
         }}
         onAddItem={() => {
+          if (specialMenu.length >= MAX_SPECIAL_ITEMS) return;
           setError("");
           setFile(null);
           setFilePreview("");
@@ -539,6 +556,9 @@ export const BusinessPage = () => {
           setForm({ name: section.name || "" });
         }}
         onAddSectionImage={(section) => {
+          if ((section.categoryImages?.length || 0) >= MAX_SECTION_IMAGES) {
+            return;
+          }
           setError("");
           setFile(null);
           setFilePreview("");
@@ -658,7 +678,9 @@ export const BusinessPage = () => {
               className={inputClass}
             />
             <p className="mt-1 text-[11px] text-secondary">
-              Max size: 500 KB. Uploaded when you click Save Changes.
+              {modal?.type === "sectionImage"
+                ? `Max ${MAX_SECTION_IMAGES} images per section, 500 KB each. Uploaded when you click Save Changes.`
+                : "Max size: 500 KB. Uploaded when you click Save Changes."}
             </p>
             {(filePreview ||
               (modal?.type === "coverImage" && business?.coverImage)) && (
