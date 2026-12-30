@@ -1,3 +1,5 @@
+// Static mock data disabled - data now comes from FastAPI backend
+/*
 export const menus = [
   {
     businessId: 1,
@@ -396,3 +398,4 @@ export const menus = [
     ],
   },
 ];
+*/

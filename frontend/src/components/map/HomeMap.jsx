@@ -15,8 +15,8 @@ export const HomeMap = ({
     <div className="mt-5 h-[350px] w-full overflow-hidden rounded-xl">
       <Map
         initialViewState={{
-          longitude: selectedBusiness?.location?.lng ?? longitude ?? 74.2433,
-          latitude: selectedBusiness?.location?.lat ?? latitude ?? 16.705,
+          longitude: selectedBusiness?.location?.lng ?? longitude ?? 73.8567,
+          latitude: selectedBusiness?.location?.lat ?? latitude ?? 18.5204,
           zoom: 17,
         }}
         mapStyle={MAP_STYLE}

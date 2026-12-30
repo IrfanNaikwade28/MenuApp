@@ -1,3 +1,5 @@
+// Static mock data disabled - data now comes from FastAPI backend
+/*
 export const businesses = [
   {
     id: 1,
@@ -260,3 +262,4 @@ export const cuisines = [
     icon: "/images/categories/bakery.png",
   },
 ];
+*/

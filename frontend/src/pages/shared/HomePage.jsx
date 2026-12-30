@@ -45,28 +45,24 @@ export const HomePage = () => {
     });
   };
   useEffect(() => {
-    if (!businesses) return;
     const fetchData = async () => {
       const businessData = await getBusinesses();
       setBusinesses(businessData);
     };
     fetchData();
-  });
+  }, []);
   useEffect(() => {
     if (!businessId) return;
-    if (!businesses) return;
     const fetchData = async () => {
       const data = await getBusinessById(businessId);
       setSelectedBusiness(data);
-      const businessData = await getBusinesses();
-      setBusinesses(businessData);
     };
     fetchData();
     window.scrollTo({
       top: 0,
       behavior: "smooth",
     });
-  }, [businessId, businesses]);
+  }, [businessId]);
   return (
     <>
       <div className="px-3 mt-3">

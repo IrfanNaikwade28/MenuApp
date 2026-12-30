@@ -4,7 +4,17 @@ import { SearchInput } from "../ui/SearchInput";
 import { Filter } from "../ui/Filter";
 import { MenuItemsContainer } from "./MenuItemsContainer";
 
-export const DiscoverMenu = ({ menuCategories = [] }) => {
+export const DiscoverMenu = ({
+  menuCategories = [],
+  isEditable = false,
+  onEditSection,
+  onAddSectionImage,
+  onDeleteSectionImage,
+  onEditItem,
+  onAddItem,
+  onAddSection,
+  onReorderSections,
+}) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFilters, setSelectedFilters] = useState({});
 
@@ -42,7 +52,18 @@ export const DiscoverMenu = ({ menuCategories = [] }) => {
           />
         </div>
       </div>
-      <MenuItemsContainer menuCategories={filteredCategories} />
+      <MenuItemsContainer
+        menuCategories={filteredCategories}
+        isEditable={isEditable}
+        canReorder={!query}
+        onEditSection={onEditSection}
+        onAddSectionImage={onAddSectionImage}
+        onDeleteSectionImage={onDeleteSectionImage}
+        onEditItem={onEditItem}
+        onAddItem={onAddItem}
+        onAddSection={onAddSection}
+        onReorderSections={onReorderSections}
+      />
     </div>
   );
 };
