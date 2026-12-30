@@ -7,6 +7,7 @@ from fastapi import HTTPException, Request, UploadFile
 UPLOADS_DIR = Path(__file__).resolve().parent.parent / "uploads"
 ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 ALLOWED_FOLDERS = {"businesses", "menu", "categories"}
+MAX_IMAGE_SIZE_BYTES = 500 * 1024  # 500 KB
 
 
 def get_image_url(request: Request, image_path: str | None) -> str:
@@ -44,7 +45,13 @@ def save_business_image(business_uid: str, upload: UploadFile, folder: str = "bu
     target_dir.mkdir(parents=True, exist_ok=True)
     target_path = target_dir / filename
 
-    content = upload.file.read()
+    content = upload.file.read(MAX_IMAGE_SIZE_BYTES + 1)
+    if len(content) > MAX_IMAGE_SIZE_BYTES:
+        raise HTTPException(
+            status_code=400,
+            detail="Image size must be 500 KB or less.",
+        )
+
     target_path.write_bytes(content)
 
     return f"{folder}/{filename}"
