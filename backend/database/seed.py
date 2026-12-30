@@ -68,7 +68,7 @@ def seed_database():
                     "servesNonVeg": True,
                     "features": ["Authentic Taste Since 2015", "Valet Parking", "Family Friendly"],
                 },
-                images="businesses/chingari.png",
+                images="businesses/chingari.webp",
                 is_open=True,
                 close_reason=None,
                 is_active=True,
@@ -98,7 +98,7 @@ def seed_database():
                     "servesNonVeg": False,
                     "features": ["Premium Coffee", "Free WiFi", "Indoor Seating"],
                 },
-                images="businesses/bombon.png",
+                images="businesses/bombon.webp",
                 is_open=False,
                 close_reason="Closed for the day",
                 is_active=True,
@@ -128,7 +128,7 @@ def seed_database():
                     "servesNonVeg": False,
                     "features": ["Pure Veg", "Family Seating", "Parking Available"],
                 },
-                images="businesses/ayodhya.png",
+                images="businesses/ayodhya.webp",
                 is_open=True,
                 close_reason=None,
                 is_active=True,
@@ -158,7 +158,7 @@ def seed_database():
                     "servesNonVeg": True,
                     "features": ["Freshly Baked", "Custom Cakes", "Takeaway"],
                 },
-                images="businesses/ayodhya.png",
+                images="businesses/ayodhya.webp",
                 is_open=True,
                 close_reason=None,
                 is_active=True,
@@ -188,7 +188,7 @@ def seed_database():
                     "servesNonVeg": False,
                     "features": ["Pure Veg", "Outdoor Seating", "Pune Iconic"],
                 },
-                images="businesses/ayodhya.png",
+                images="businesses/ayodhya.webp",
                 is_open=True,
                 close_reason=None,
                 is_active=True,
@@ -218,7 +218,7 @@ def seed_database():
                     "servesNonVeg": True,
                     "features": ["Since 1935", "Quick Service", "Family Friendly"],
                 },
-                images="businesses/bombon.png",
+                images="businesses/bombon.webp",
                 is_open=True,
                 close_reason=None,
                 is_active=True,
@@ -248,7 +248,7 @@ def seed_database():
                     "servesNonVeg": True,
                     "features": ["Heritage Bakery", "Freshly Baked", "Takeaway Only"],
                 },
-                images="businesses/chingari.png",
+                images="businesses/chingari.webp",
                 is_open=True,
                 close_reason=None,
                 is_active=True,
@@ -278,7 +278,7 @@ def seed_database():
                     "servesNonVeg": True,
                     "features": ["Outdoor Patio", "Valet Parking", "Pet Friendly"],
                 },
-                images="businesses/chingari.png",
+                images="businesses/chingari.webp",
                 is_open=True,
                 close_reason=None,
                 is_active=True,
@@ -308,7 +308,7 @@ def seed_database():
                     "servesNonVeg": True,
                     "features": ["Breakfast Favorite", "Pocket Friendly", "Indoor Seating"],
                 },
-                images="businesses/bombon.png",
+                images="businesses/bombon.webp",
                 is_open=True,
                 close_reason=None,
                 is_active=True,
@@ -338,7 +338,7 @@ def seed_database():
                     "servesNonVeg": False,
                     "features": ["Pure Veg", "Unlimited Thali", "Family Seating"],
                 },
-                images="businesses/ayodhya.png",
+                images="businesses/ayodhya.webp",
                 is_open=True,
                 close_reason=None,
                 is_active=True,
@@ -368,10 +368,10 @@ def seed_database():
         menu_data = {
             "biz_1": {
                 "specials": [
-                    ("Butter Chicken", 320, "menu/DalMakhani.png"),
-                    ("Paneer Tikka", 280, "menu/PaneerBiryani.png"),
-                    ("Chicken Biryani", 340, "menu/DalMakhani.png"),
-                    ("Veg Thali", 260, "menu/PaneerBiryani.png"),
+                    ("Butter Chicken", 320, "items/DalMakhani.webp"),
+                    ("Paneer Tikka", 280, "items/PaneerBiryani.webp"),
+                    ("Chicken Biryani", 340, "items/DalMakhani.webp"),
+                    ("Veg Thali", 260, "items/PaneerBiryani.webp"),
                 ],
                 "sections": [
                     ("Starters", [("Paneer Tikka", 280), ("Veg Spring Roll", 180), ("Chicken Lollipop", 300), ("Crispy Corn", 170)]),
@@ -383,9 +383,9 @@ def seed_database():
             },
             "biz_2": {
                 "specials": [
-                    ("Cold Coffee", 180, "menu/DalMakhani.png"),
-                    ("Red Velvet Cake", 220, "menu/PaneerBiryani.png"),
-                    ("Alfredo Pasta", 260, "menu/DalMakhani.png"),
+                    ("Cold Coffee", 180, "items/DalMakhani.webp"),
+                    ("Red Velvet Cake", 220, "items/PaneerBiryani.webp"),
+                    ("Alfredo Pasta", 260, "items/DalMakhani.webp"),
                 ],
                 "sections": [
                     ("Coffee", [("Espresso", 120), ("Cappuccino", 170), ("Latte", 180), ("Mocha", 200)]),
@@ -397,9 +397,9 @@ def seed_database():
             },
             "biz_3": {
                 "specials": [
-                    ("Special Veg Thali", 280, "menu/DalMakhani.png"),
-                    ("Paneer Butter Masala", 300, "menu/PaneerBiryani.png"),
-                    ("Masala Dosa", 150, "menu/DalMakhani.png"),
+                    ("Special Veg Thali", 280, "items/DalMakhani.webp"),
+                    ("Paneer Butter Masala", 300, "items/PaneerBiryani.webp"),
+                    ("Masala Dosa", 150, "items/DalMakhani.webp"),
                 ],
                 "sections": [
                     ("South Indian", [("Masala Dosa", 150), ("Idli Sambar", 100), ("Medu Vada", 120), ("Uttapam", 170)]),
@@ -411,9 +411,9 @@ def seed_database():
             },
             "biz_4": {
                 "specials": [
-                    ("Chocolate Truffle Cake", 650, "menu/DalMakhani.png"),
-                    ("Blueberry Cheesecake", 240, "menu/PaneerBiryani.png"),
-                    ("Garlic Bread", 140, "menu/DalMakhani.png"),
+                    ("Chocolate Truffle Cake", 650, "items/DalMakhani.webp"),
+                    ("Blueberry Cheesecake", 240, "items/PaneerBiryani.webp"),
+                    ("Garlic Bread", 140, "items/DalMakhani.webp"),
                 ],
                 "sections": [
                     ("Cakes", [("Chocolate Cake", 600), ("Black Forest", 580), ("Red Velvet", 650), ("Pineapple Cake", 520)]),
@@ -425,9 +425,9 @@ def seed_database():
             },
             "biz_5": {
                 "specials": [
-                    ("SPDP", 140, "menu/PaneerBiryani.png"),
-                    ("Mysore Masala Dosa", 160, "menu/DalMakhani.png"),
-                    ("Filter Coffee", 60, "menu/PaneerBiryani.png"),
+                    ("SPDP", 140, "items/PaneerBiryani.webp"),
+                    ("Mysore Masala Dosa", 160, "items/DalMakhani.webp"),
+                    ("Filter Coffee", 60, "items/PaneerBiryani.webp"),
                 ],
                 "sections": [
                     ("Dosas", [("Plain Dosa", 100), ("Masala Dosa", 130), ("Mysore Masala Dosa", 160), ("Cheese Dosa", 170)]),
@@ -437,9 +437,9 @@ def seed_database():
             },
             "biz_6": {
                 "specials": [
-                    ("Bun Maska", 60, "menu/PaneerBiryani.png"),
-                    ("Irani Chai", 40, "menu/DalMakhani.png"),
-                    ("Keema Pav", 210, "menu/PaneerBiryani.png"),
+                    ("Bun Maska", 60, "items/PaneerBiryani.webp"),
+                    ("Irani Chai", 40, "items/DalMakhani.webp"),
+                    ("Keema Pav", 210, "items/PaneerBiryani.webp"),
                 ],
                 "sections": [
                     ("Cafe Classics", [("Bun Maska", 60), ("Bun Omelette", 110), ("Cheese Omelette", 120), ("Keema Pav", 210)]),
@@ -448,8 +448,8 @@ def seed_database():
             },
             "biz_7": {
                 "specials": [
-                    ("Shrewsbury Biscuits (500g)", 320, "menu/DalMakhani.png"),
-                    ("Mawa Cake", 240, "menu/PaneerBiryani.png"),
+                    ("Shrewsbury Biscuits (500g)", 320, "items/DalMakhani.webp"),
+                    ("Mawa Cake", 240, "items/PaneerBiryani.webp"),
                 ],
                 "sections": [
                     ("Biscuits", [("Shrewsbury Biscuits", 320), ("Wine Biscuits", 220), ("Ginger Biscuits", 180), ("Butter Biscuits", 200)]),
@@ -458,8 +458,8 @@ def seed_database():
             },
             "biz_8": {
                 "specials": [
-                    ("Pad Thai Noodles", 380, "menu/DalMakhani.png"),
-                    ("Green Thai Curry", 420, "menu/PaneerBiryani.png"),
+                    ("Pad Thai Noodles", 380, "items/DalMakhani.webp"),
+                    ("Green Thai Curry", 420, "items/PaneerBiryani.webp"),
                 ],
                 "sections": [
                     ("Starters", [("Crystal Dumplings", 290), ("Satay Chicken", 340), ("Crispy Lotus Stem", 310)]),
@@ -468,8 +468,8 @@ def seed_database():
             },
             "biz_9": {
                 "specials": [
-                    ("Bun Maska & Chai Combo", 95, "menu/PaneerBiryani.png"),
-                    ("Egg Kejriwal", 160, "menu/DalMakhani.png"),
+                    ("Bun Maska & Chai Combo", 95, "items/PaneerBiryani.webp"),
+                    ("Egg Kejriwal", 160, "items/DalMakhani.webp"),
                 ],
                 "sections": [
                     ("All-Day Breakfast", [("Bun Maska", 55), ("Egg Kejriwal", 160), ("Akuri on Toast", 170), ("Masala Omelette", 110)]),
@@ -478,8 +478,8 @@ def seed_database():
             },
             "biz_10": {
                 "specials": [
-                    ("Unlimited Veg Thali", 390, "menu/DalMakhani.png"),
-                    ("Aamras Puri", 240, "menu/PaneerBiryani.png"),
+                    ("Unlimited Veg Thali", 390, "items/DalMakhani.webp"),
+                    ("Aamras Puri", 240, "items/PaneerBiryani.webp"),
                 ],
                 "sections": [
                     ("Thalis", [("Unlimited Veg Thali", 390), ("Mini Thali", 240), ("Jain Thali", 390)]),
@@ -488,7 +488,7 @@ def seed_database():
             },
         }
 
-        default_section_images = ["menu/menuItem.png", "menu/PaneerBiryani.png"]
+        default_section_images = ["items/menuItem.webp", "items/PaneerBiryani.webp"]
 
         sections_to_add = []
         items_to_add = []
