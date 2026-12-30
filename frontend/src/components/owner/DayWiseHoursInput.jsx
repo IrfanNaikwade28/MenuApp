@@ -1,3 +1,5 @@
+import { TimePicker } from "./TimePicker";
+
 const DAYS = [
   { key: "mon", label: "Monday" },
   { key: "tue", label: "Tuesday" },
@@ -7,9 +9,6 @@ const DAYS = [
   { key: "sat", label: "Saturday" },
   { key: "sun", label: "Sunday" },
 ];
-
-const miniInput =
-  "w-full rounded-md border border-gray-200 px-2 py-1 text-xs text-primary outline-none focus:border-primary disabled:bg-gray-100 disabled:text-gray-400";
 
 export const DayWiseHoursInput = ({ schedule = {}, onChange }) => {
   const updateDay = (dayKey, patch) => {
@@ -97,26 +96,22 @@ export const DayWiseHoursInput = ({ schedule = {}, onChange }) => {
                       <span className="mb-0.5 block text-[10px] text-secondary">
                         Open
                       </span>
-                      <input
-                        className={miniInput}
+                      <TimePicker
                         value={day.open || ""}
-                        onChange={(e) =>
-                          updateDay(key, { open: e.target.value })
-                        }
+                        onChange={(val) => updateDay(key, { open: val })}
                         placeholder="11:00 AM"
+                        label={`${label} Open Time`}
                       />
                     </div>
                     <div>
                       <span className="mb-0.5 block text-[10px] text-secondary">
                         Close
                       </span>
-                      <input
-                        className={miniInput}
+                      <TimePicker
                         value={day.close || ""}
-                        onChange={(e) =>
-                          updateDay(key, { close: e.target.value })
-                        }
+                        onChange={(val) => updateDay(key, { close: val })}
                         placeholder="11:59 PM"
+                        label={`${label} Close Time`}
                       />
                     </div>
                   </div>
@@ -126,26 +121,24 @@ export const DayWiseHoursInput = ({ schedule = {}, onChange }) => {
                       <span className="mb-0.5 block text-[10px] text-secondary">
                         Break Start (optional)
                       </span>
-                      <input
-                        className={miniInput}
+                      <TimePicker
                         value={day.breakStart || ""}
-                        onChange={(e) =>
-                          updateDay(key, { breakStart: e.target.value })
-                        }
+                        onChange={(val) => updateDay(key, { breakStart: val })}
                         placeholder="3:00 PM"
+                        label={`${label} Break Start Time`}
+                        allowClear
                       />
                     </div>
                     <div>
                       <span className="mb-0.5 block text-[10px] text-secondary">
                         Break End (optional)
                       </span>
-                      <input
-                        className={miniInput}
+                      <TimePicker
                         value={day.breakEnd || ""}
-                        onChange={(e) =>
-                          updateDay(key, { breakEnd: e.target.value })
-                        }
+                        onChange={(val) => updateDay(key, { breakEnd: val })}
                         placeholder="6:00 PM"
+                        label={`${label} Break End Time`}
+                        allowClear
                       />
                     </div>
                   </div>
